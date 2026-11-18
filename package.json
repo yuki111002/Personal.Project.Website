@@ -1,0 +1,14 @@
+{
+  "name": "mtigbobolo-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Igbobolo Sanctuary promotional website with a reservation backend (Vercel Serverless Functions + Firebase Firestore + Gemini chatbot).",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0",
+    "firebase-admin": "^14.5.1"
+  }
+}

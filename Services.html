@@ -286,6 +286,148 @@
         </div>
     </section>
 
+    <!-- Public Reservation Inquiry Section -->
+    <section id="reservation-section" class="py-20 md:py-28 bg-white px-6 md:px-16 overflow-hidden border-t border-gray-100">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-14 fade-up">
+                <p class="text-brand-lightGreen text-xs sm:text-sm font-bold uppercase tracking-[0.2em] mb-4">Book Your Stay</p>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif text-brand-green leading-tight mb-4">
+                    Reservation Inquiry
+                </h2>
+                <p class="text-gray-600 font-light max-w-2xl mx-auto text-base sm:text-lg">
+                    Reserve your preferred dates at Mt. Igbobolo Sanctuary—no account required. Availability is verified live before confirming your booking.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                <!-- Left Column: Reservation Form -->
+                <div class="lg:col-span-7 fade-up delay-100 bg-[#f8faf9] p-8 sm:p-10 rounded-[2rem] shadow-sm border border-gray-100">
+                    <!-- Dynamic Status Banner -->
+                    <div id="reservation-banner" class="hidden mb-6 p-4 rounded-2xl text-sm font-medium border flex items-start justify-between gap-3" role="alert">
+                        <div class="flex items-start gap-3">
+                            <span id="reservation-banner-icon" class="mt-0.5 shrink-0"></span>
+                            <p id="reservation-banner-message" class="leading-relaxed"></p>
+                        </div>
+                        <button type="button" id="close-banner-btn" class="text-current opacity-70 hover:opacity-100 font-bold px-1" aria-label="Dismiss">&times;</button>
+                    </div>
+
+                    <form id="reservation-form" class="space-y-6" novalidate>
+                        <!-- Honeypot field for spam bots -->
+                        <div class="hidden" aria-hidden="true">
+                            <label for="website_url">Website URL</label>
+                            <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="guest_name" class="block text-sm font-medium text-brand-green mb-2">Full Name <span class="text-red-500">*</span></label>
+                                <input type="text" id="guest_name" name="guest_name" required maxlength="120" placeholder="Juan Dela Cruz"
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-guest_name" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-brand-green mb-2">Email Address <span class="text-red-500">*</span></label>
+                                <input type="email" id="email" name="email" required maxlength="120" placeholder="juan@example.com"
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-email" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-brand-green mb-2">Phone Number <span class="text-red-500">*</span></label>
+                                <input type="tel" id="phone" name="phone" required maxlength="120" placeholder="+63 912 345 6789"
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-phone" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+
+                            <div>
+                                <label for="guests" class="block text-sm font-medium text-brand-green mb-2">Number of Guests <span class="text-red-500">*</span></label>
+                                <input type="number" id="guests" name="guests" required min="1" max="100" value="2"
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-guests" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="check_in" class="block text-sm font-medium text-brand-green mb-2">Check-in Date <span class="text-red-500">*</span></label>
+                                <input type="date" id="check_in" name="check_in" required
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-check_in" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+
+                            <div>
+                                <label for="check_out" class="block text-sm font-medium text-brand-green mb-2">Check-out Date <span class="text-red-500">*</span></label>
+                                <input type="date" id="check_out" name="check_out" required
+                                       class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <p id="error-check_out" class="hidden mt-1.5 text-xs text-red-600"></p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="service_type" class="block text-sm font-medium text-brand-green mb-2">Package / Service Type <span class="text-red-500">*</span></label>
+                            <select id="service_type" name="service_type" required
+                                    class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all">
+                                <option value="">Select an experience...</option>
+                                <option value="Day Tour & Pool Access">Day Tour &amp; Pool Access</option>
+                                <option value="Overnight Mountain Stay">Overnight Mountain Stay</option>
+                                <option value="Guided Hiking Adventure">Guided Hiking Adventure</option>
+                                <option value="Private Group / Family Gathering">Private Group / Family Gathering</option>
+                                <option value="Full Sanctuary Retreat">Full Sanctuary Retreat</option>
+                            </select>
+                            <p id="error-service_type" class="hidden mt-1.5 text-xs text-red-600"></p>
+                        </div>
+
+                        <div>
+                            <label for="notes" class="block text-sm font-medium text-brand-green mb-2">Special Requests or Notes <span class="text-gray-400 font-normal">(Optional)</span></label>
+                            <textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="Let us know your estimated arrival time, bonfire requests, or dietary notes..."
+                                      class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-gray-800 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all"></textarea>
+                            <p id="error-notes" class="hidden mt-1.5 text-xs text-red-600"></p>
+                        </div>
+
+                        <button type="submit" id="submit-reservation-btn"
+                                class="w-full bg-brand-green hover:bg-brand-blue text-white font-semibold py-4 px-8 rounded-full shadow-md hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-3 tracking-wider text-sm uppercase disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none">
+                            <span id="submit-btn-text">Submit Reservation Inquiry</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Column: Booking Info & Visual Card -->
+                <div class="lg:col-span-5 fade-up delay-200 space-y-6">
+                    <div class="relative h-64 rounded-[2rem] overflow-hidden shadow-lg">
+                        <img src="../images/pool4.webp" alt="Mt. Igbobolo Sanctuary" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-overlay/80 via-transparent to-transparent flex items-end p-6">
+                            <div>
+                                <p class="text-brand-lightGreen text-xs font-bold uppercase tracking-widest mb-1">Hamtic, Antique</p>
+                                <h3 class="text-white text-2xl font-serif">Private Mountain Escape</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#ecfdf5] p-8 rounded-[2rem] border border-emerald-100 space-y-5">
+                        <h3 class="text-xl font-serif text-brand-green">Before You Book</h3>
+                        <ul class="space-y-3.5 text-sm text-gray-700 font-light">
+                            <li class="flex items-start gap-3">
+                                <svg class="w-5 h-5 text-brand-green shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Instant Date Check:</strong> Your selected dates are checked automatically against confirmed reservations so double-bookings never happen.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg class="w-5 h-5 text-brand-green shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>No Account Needed:</strong> Simply enter your contact details and preferred dates—our family will follow up directly via phone or email.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg class="w-5 h-5 text-brand-green shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span><strong>Need Assistance?</strong> Call or text us at <strong>+63 9686335727</strong> or email <strong>MtIgbobolo@gmail.com</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="bg-brand-footer relative overflow-hidden" id="contact">
         <div class="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1542224566-6e85f2e6772f?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center mix-blend-overlay"></div>
         
@@ -340,7 +482,7 @@
         </div>
     </section>
 
-    <button id="back-to-top" class="fixed bottom-8 right-8 bg-brand-green text-white p-4 rounded-full shadow-lg hover:bg-brand-blue transform hover:scale-110 transition-all duration-500 z-50 opacity-0 translate-y-10 pointer-events-none group" aria-label="Back to top">
+    <button id="back-to-top" class="fixed bottom-24 right-8 bg-brand-green text-white p-4 rounded-full shadow-lg hover:bg-brand-blue transform hover:scale-110 transition-all duration-500 z-40 opacity-0 translate-y-10 pointer-events-none group" aria-label="Back to top">
         <svg class="w-7 h-7 group-hover:-translate-y-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 19L12 4 3 19"></path>
             <path d="M12 11l-3 4"></path>
@@ -415,6 +557,118 @@
                     mobileMenu.classList.add('hidden');
                     mobileMenu.classList.remove('flex');
                 }, 300);
+            });
+
+            // --- Public Reservation Inquiry Form ---
+            const form = document.getElementById('reservation-form');
+            const submitBtn = document.getElementById('submit-reservation-btn');
+            const submitBtnText = document.getElementById('submit-btn-text');
+            const banner = document.getElementById('reservation-banner');
+            const bannerIcon = document.getElementById('reservation-banner-icon');
+            const bannerMessage = document.getElementById('reservation-banner-message');
+            const closeBannerBtn = document.getElementById('close-banner-btn');
+            const checkInInput = document.getElementById('check_in');
+            const checkOutInput = document.getElementById('check_out');
+
+            // Set today's date as minimum for check-in
+            const todayStr = new Date().toISOString().split('T')[0];
+            checkInInput.min = todayStr;
+            checkOutInput.min = todayStr;
+
+            checkInInput.addEventListener('change', () => {
+                if (checkInInput.value) {
+                    const nextDay = new Date(checkInInput.value + 'T00:00:00');
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    const minOut = nextDay.toISOString().split('T')[0];
+                    checkOutInput.min = minOut;
+                    if (checkOutInput.value && checkOutInput.value <= checkInInput.value) {
+                        checkOutInput.value = minOut;
+                    }
+                }
+            });
+
+            function showBanner(type, message) {
+                banner.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-red-50', 'text-red-900', 'border-red-200');
+                if (type === 'success') {
+                    banner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+                    bannerIcon.innerHTML = '<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                } else {
+                    banner.classList.add('bg-red-50', 'text-red-900', 'border-red-200');
+                    bannerIcon.innerHTML = '<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+                }
+                bannerMessage.textContent = message;
+                banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            function clearFieldErrors() {
+                document.querySelectorAll('[id^="error-"]').forEach((el) => {
+                    el.textContent = '';
+                    el.classList.add('hidden');
+                });
+            }
+
+            closeBannerBtn.addEventListener('click', () => {
+                banner.classList.add('hidden');
+            });
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearFieldErrors();
+                banner.classList.add('hidden');
+
+                // Honeypot check: silently fake success if filled by a spam bot
+                const honeypot = document.getElementById('website_url').value;
+                if (honeypot) {
+                    form.reset();
+                    showBanner('success', 'Thank you! Your reservation inquiry has been received.');
+                    return;
+                }
+
+                const payload = {
+                    guest_name: document.getElementById('guest_name').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    guests: Number(document.getElementById('guests').value),
+                    check_in: checkInInput.value,
+                    check_out: checkOutInput.value,
+                    service_type: document.getElementById('service_type').value,
+                    notes: document.getElementById('notes').value.trim()
+                };
+
+                submitBtn.disabled = true;
+                submitBtnText.textContent = 'Checking Availability & Booking...';
+
+                try {
+                    const response = await fetch('/api/reservations', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        form.reset();
+                        document.getElementById('guests').value = '2';
+                        showBanner('success', data.message || 'Reservation confirmed!');
+                    } else if (data.error === 'validation_error' && data.fields) {
+                        for (const [field, msg] of Object.entries(data.fields)) {
+                            const errorEl = document.getElementById(`error-${field}`);
+                            if (errorEl) {
+                                errorEl.textContent = msg;
+                                errorEl.classList.remove('hidden');
+                            }
+                        }
+                        showBanner('error', data.message || 'Please check the highlighted fields and try again.');
+                    } else {
+                        showBanner('error', data.message || 'Unable to complete your reservation. Please try again.');
+                    }
+                } catch (err) {
+                    showBanner('error', 'Network error while connecting to the reservation server. Please check your connection and try again.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Submit Reservation Inquiry';
+                }
             });
         });
     </script>

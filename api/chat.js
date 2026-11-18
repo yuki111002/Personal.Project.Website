@@ -52,7 +52,7 @@ Services & Activities (from the website's Services page):
    The home page also showcases the private pool oasis, mountain trails, and scenic vistas (Pool Area,
    Hiking Trails, Mountain Scenery).
 
-Website pages: Home (index.html), About (About.html), Services (Services.html), Gallery (Gallery.html),
+Website pages: Home (index.html), About (About.html), Services (Services.html),
 Contacts (Contacts.html).
 
 Contact: MtIgbobolo@gmail.com | +63 968 633 5727 | Mt. Igbobolo, Hamtic, Antique.
@@ -124,4 +124,190 @@ async function fetchUpcomingBookings(todayString) {
     .sort((a, b) => a.check_in.localeCompare(b.check_in));
 }
 
-/* __PART3__ */
+/* ----------------------------- Chat Handler ------------------------------- */
+
+function parseBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === 'object') return req.body;
+  try {
+    return JSON.parse(req.body);
+  } catch {
+    return {};
+  }
+}
+
+function normalizeHistory(rawHistory) {
+  if (!Array.isArray(rawHistory)) return [];
+
+  const cleaned = rawHistory
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const rawRole = typeof item.role === 'string' ? item.role.toLowerCase() : '';
+      const role = rawRole === 'assistant' || rawRole === 'model' ? 'model' : rawRole === 'user' ? 'user' : null;
+      const text =
+        typeof item.text === 'string'
+          ? item.text.trim()
+          : typeof item.content === 'string'
+            ? item.content.trim()
+            : '';
+      if (!role || !text) return null;
+      return { role, parts: [{ text: text.slice(0, 2000) }] };
+    })
+    .filter(Boolean)
+    .slice(-MAX_HISTORY_TURNS);
+
+  // Gemini expects conversation history to begin with a user turn.
+  while (cleaned.length > 0 && cleaned[0].role !== 'user') {
+    cleaned.shift();
+  }
+
+  return cleaned;
+}
+
+function extractUserInput(body) {
+  const directMessage = typeof body.message === 'string' ? body.message.trim() : '';
+  if (directMessage) {
+    const rawHistory = Array.isArray(body.history)
+      ? body.history
+      : Array.isArray(body.messages)
+        ? body.messages
+        : [];
+    return { message: directMessage, history: normalizeHistory(rawHistory) };
+  }
+
+  if (Array.isArray(body.messages) && body.messages.length > 0) {
+    const msgs = [...body.messages];
+    const last = msgs[msgs.length - 1];
+    const lastRole = typeof last?.role === 'string' ? last.role.toLowerCase() : '';
+    const lastText =
+      typeof last?.content === 'string'
+        ? last.content.trim()
+        : typeof last?.text === 'string'
+          ? last.text.trim()
+          : '';
+    if (lastRole === 'user' && lastText) {
+      msgs.pop();
+      return { message: lastText, history: normalizeHistory(msgs) };
+    }
+  }
+
+  return { message: '', history: [] };
+}
+
+function buildSystemInstruction(todayString, bookings) {
+  const bookingsSection =
+    bookings.length > 0
+      ? bookings
+          .map((b) => `- ${b.check_in} to ${b.check_out} (${b.service_type})`)
+          .join('\n')
+      : '- No upcoming confirmed bookings on file right now (all upcoming dates are currently open).';
+
+  return `
+You are the warm, concise, and helpful availability concierge for Igbobolo Sanctuary.
+
+${WEBSITE_INFO}
+
+Today's date (Asia/Manila): ${todayString}
+
+Upcoming non-cancelled bookings (ONLY check-in, check-out, and service type):
+${bookingsSection}
+
+Guidelines:
+1. Date availability checks:
+   - A booking from check_in to check_out occupies nights from check_in up to (but not including) check_out. A requested range [req_in, req_out] conflicts only if existing.check_in < req_out AND existing.check_out > req_in. Same-day check-out/check-in turnover is allowed.
+   - Resolve relative dates like "today", "tomorrow", "this weekend", or "next Friday" using Today's date (${todayString}) in Asia/Manila, and mention the exact YYYY-MM-DD or calendar dates you checked so the guest is confident.
+   - If the requested dates are available, clearly say they are currently open and invite the guest to reserve at Services.html#reservation-section.
+   - If any requested dates overlap an existing booking, clearly state which booked date range conflicts and suggest nearby open dates.
+2. Rates, packages & experiences:
+   - Reservation package options on the form are: Day Tour & Pool Access, Overnight Mountain Stay, Guided Hiking Adventure, Outdoor Gathering / Event, and Nature Retreat.
+   - Do NOT invent or guess prices or peso amounts because specific rates are not published on the website. Instead, describe what is included in the sanctuary's experiences and invite the visitor to contact +63 968 633 5727 or MtIgbobolo@gmail.com for current pricing, or submit a request via Services.html#reservation-section.
+3. Privacy & tone:
+   - Never mention or guess any guest names, emails, phone numbers, or private notes.
+   - Keep replies concise, friendly, and easy to read (2-4 short sentences or a brief bullet list).
+`.trim();
+}
+
+export default async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    return sendPreflight(res);
+  }
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    return sendJson(res, 405, {
+      success: false,
+      error: 'method_not_allowed',
+      message: `Method ${req.method} is not allowed. Use POST.`,
+    });
+  }
+
+  try {
+    const body = parseBody(req);
+    const { message, history } = extractUserInput(body);
+
+    if (!message) {
+      return sendJson(res, 400, {
+        success: false,
+        error: 'validation_error',
+        message: 'Please enter a message before sending.',
+      });
+    }
+
+    if (message.length > 1500) {
+      return sendJson(res, 400, {
+        success: false,
+        error: 'validation_error',
+        message: 'Your message is too long. Please keep it under 1,500 characters.',
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.error('[api/chat] Missing GEMINI_API_KEY environment variable.');
+      return sendJson(res, 500, {
+        success: false,
+        error: 'configuration_error',
+        message:
+          'The availability assistant is temporarily offline. Please check dates on our Reservation Inquiry form or contact +63 968 633 5727.',
+      });
+    }
+
+    const todayString = getTodayString();
+    const bookings = await fetchUpcomingBookings(todayString);
+    const systemInstruction = buildSystemInstruction(todayString, bookings);
+
+    const ai = new GoogleGenAI({ apiKey });
+    const contents = [...history, { role: 'user', parts: [{ text: message }] }];
+
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents,
+      config: {
+        systemInstruction,
+        temperature: 0.4,
+      },
+    });
+
+    const reply = typeof response?.text === 'string' ? response.text.trim() : '';
+    if (!reply) {
+      return sendJson(res, 502, {
+        success: false,
+        error: 'empty_response',
+        message: 'I could not generate a response right now. Please try again in a moment.',
+      });
+    }
+
+    return sendJson(res, 200, {
+      success: true,
+      reply,
+    });
+  } catch (error) {
+    console.error('[api/chat] Unexpected error:', error);
+    return sendJson(res, 500, {
+      success: false,
+      error: 'server_error',
+      message:
+        'Unable to check availability right now. Please try again in a moment or reach us at MtIgbobolo@gmail.com.',
+    });
+  }
+}

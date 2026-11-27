@@ -5,10 +5,25 @@
   "type": "module",
   "description": "Igbobolo Sanctuary promotional website with a reservation backend (Vercel Serverless Functions + Firebase Firestore + Gemini chatbot).",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "dev:api": "node dev-server.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.5.0",
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "^14.5.1",
+    "lucide-react": "^1.81.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0"
   }
 }

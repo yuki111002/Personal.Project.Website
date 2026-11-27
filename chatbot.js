@@ -70,7 +70,7 @@
     );
     html = html.replace(
       /(Services\.html(?:#reservation-section)?)/gi,
-      '<a href="Services.html#reservation-section" class="underline decoration-[#34d399] underline-offset-2 font-medium text-[#064e3b] hover:text-[#5a98e0] transition-colors">Services.html#reservation-section</a>'
+      '<a href="Services.html#reservation-section" class="underline decoration-[#34d399] underline-offset-2 font-medium text-[#064e3b] hover:text-[#1e56a0] transition-colors">Services.html#reservation-section</a>'
     );
     const lines = html.split(/\r?\n/);
     return lines
@@ -109,15 +109,35 @@
     style.textContent = `
       #igbobolo-chatbot-root {
         font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+      }
+      @media (min-width: 640px) {
+        #igbobolo-chatbot-root {
+          right: 24px;
+          bottom: 24px;
+        }
+      }
+      #igbobolo-chatbot-root button,
+      #igbobolo-chatbot-root a[href] {
+        cursor: pointer;
       }
       #igbobolo-chatbot-root .igb-serif {
         font-family: 'Playfair Display', Georgia, serif;
       }
       #igbobolo-chatbot-root #igb-chat-panel {
+        position: absolute;
+        bottom: 4.25rem;
+        right: 0;
         transform-origin: bottom right;
-        transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
-                    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+        transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
                     visibility 220ms;
+      }
+      #igbobolo-chatbot-root #igb-chat-toggle {
+        transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 200ms ease,
+                    box-shadow 200ms ease;
       }
       #igbobolo-chatbot-root #igb-chat-panel[data-open="false"] {
         opacity: 0;
@@ -190,7 +210,7 @@
 
     const root = document.createElement('div');
     root.id = 'igbobolo-chatbot-root';
-    root.className = 'fixed bottom-6 right-6 z-50 flex flex-col items-end';
+    root.className = 'fixed z-50 flex flex-col items-end pointer-events-none';
 
     root.innerHTML = `
       <section
@@ -199,7 +219,7 @@
         role="dialog"
         aria-label="Igbobolo Sanctuary Availability Assistant"
         aria-hidden="true"
-        class="mb-3 w-[calc(100vw-3rem)] sm:w-[390px] max-w-[390px] max-h-[min(560px,calc(100dvh-7.5rem))] bg-[#f8faf9] rounded-[1.5rem] shadow-2xl border border-[#022c22]/15 flex flex-col overflow-hidden"
+        class="w-[calc(100vw-2rem)] sm:w-[390px] max-w-[390px] max-h-[min(560px,calc(100dvh-6.25rem))] bg-[#f8faf9] rounded-[1.5rem] shadow-2xl border border-[#022c22]/15 flex flex-col overflow-hidden"
       >
         <header
           class="px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0"
@@ -216,9 +236,8 @@
               <h2 class="igb-serif text-base sm:text-lg font-semibold leading-tight text-white truncate">
                 Igbobolo Concierge
               </h2>
-              <p class="text-xs text-emerald-100/85 flex items-center gap-1.5 mt-0.5">
-                <span class="w-2 h-2 rounded-full bg-[#34d399] inline-block shrink-0" aria-hidden="true"></span>
-                <span>Live date &amp; sanctuary guide</span>
+              <p class="text-xs text-emerald-100 mt-0.5">
+                Live date &amp; sanctuary guide
               </p>
             </div>
           </div>
@@ -226,7 +245,7 @@
             <button
               type="button"
               id="igb-chat-reset"
-              class="w-9 h-9 rounded-full text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+              class="w-9 h-9 rounded-full text-emerald-100 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
               aria-label="Start new conversation"
               title="New conversation"
             >
@@ -238,7 +257,7 @@
             <button
               type="button"
               id="igb-chat-close"
-              class="w-9 h-9 rounded-full text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
+              class="w-9 h-9 rounded-full text-emerald-100 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"
               aria-label="Close availability assistant"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -264,12 +283,12 @@
               maxlength="1500"
               autocomplete="off"
               placeholder="Ask about dates, pool, or trails..."
-              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#f8faf9] border border-gray-200 text-gray-800 text-base sm:text-sm placeholder:text-gray-400 focus:outline-none focus:border-[#064e3b] focus:bg-white transition-colors"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#f8faf9] border border-gray-300 text-gray-800 text-base sm:text-sm placeholder:text-gray-500 focus:outline-none focus:border-[#064e3b] focus:bg-white transition-colors"
             />
             <button
               type="submit"
               id="igb-chat-submit"
-              class="w-11 h-11 rounded-xl bg-[#064e3b] hover:bg-[#5a98e0] text-white flex items-center justify-center shrink-0 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-11 h-11 rounded-xl bg-[#064e3b] hover:bg-[#1e56a0] text-white flex items-center justify-center shrink-0 shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Send message"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -278,9 +297,9 @@
               </svg>
             </button>
           </div>
-          <p class="text-[11px] text-gray-500 mt-1.5 px-1 flex items-center justify-between gap-2">
+          <p class="text-[11px] text-gray-600 mt-1.5 px-1 flex items-center justify-between gap-2">
             <span>Checked live against confirmed bookings</span>
-            <a href="${RESERVATION_URL}" class="text-[#064e3b] hover:text-[#5a98e0] font-medium transition-colors">Book now</a>
+            <a href="${RESERVATION_URL}" class="text-[#064e3b] hover:text-[#1e56a0] font-medium transition-colors">Book now</a>
           </p>
         </form>
       </section>
@@ -291,7 +310,7 @@
         aria-label="Open availability assistant"
         aria-expanded="false"
         aria-controls="igb-chat-panel"
-        class="relative w-14 h-14 rounded-full bg-[#064e3b] hover:bg-[#5a98e0] text-white shadow-xl border border-[#34d399]/30 flex items-center justify-center transform hover:scale-105 transition-all duration-300"
+        class="pointer-events-auto relative w-14 h-14 rounded-full bg-[#064e3b] hover:bg-[#1e56a0] text-white shadow-xl border border-[#34d399]/30 flex items-center justify-center hover:-translate-y-0.5 active:scale-95"
       >
         <span class="igb-icon-open flex items-center justify-center">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -303,7 +322,6 @@
             <path d="M18 6L6 18M6 6l12 12"></path>
           </svg>
         </span>
-        <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#34d399] ring-2 ring-white" aria-hidden="true"></span>
       </button>
     `;
 
@@ -333,6 +351,8 @@
         'aria-label',
         nextOpen ? 'Close availability assistant' : 'Open availability assistant'
       );
+      document.body.dataset.igbChatOpen = nextOpen ? 'true' : 'false';
+      window.dispatchEvent(new CustomEvent('igb-chat-toggle', { detail: { isOpen: nextOpen } }));
 
       if (nextOpen) {
         openIcon.classList.add('hidden');
@@ -363,7 +383,7 @@
         const cta = document.createElement('a');
         cta.href = RESERVATION_URL;
         cta.className =
-          'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#064e3b] hover:bg-[#5a98e0] text-white text-xs font-semibold tracking-wide shadow-sm transition-colors';
+          'inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#064e3b] hover:bg-[#1e56a0] text-white text-xs font-semibold tracking-wide shadow-sm transition-colors';
         cta.innerHTML = `
           <span>Reserve on Services Page</span>
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -410,7 +430,226 @@
       return container;
     }
 
-    /* __CHATBOT_WIDGET_PART4__ */
+    function createLoadingBubble() {
+      const wrapper = document.createElement('div');
+      wrapper.id = 'igb-chat-loading';
+      wrapper.className = 'flex items-start';
+      wrapper.innerHTML = `
+        <div class="bg-white border border-[#064e3b]/10 px-4 py-3 rounded-2xl rounded-bl-sm shadow-sm flex items-center gap-1.5" aria-label="Checking availability">
+          <span class="igb-dot"></span>
+          <span class="igb-dot"></span>
+          <span class="igb-dot"></span>
+        </div>
+      `;
+      return wrapper;
+    }
+
+    function createErrorBubble(message, retryMessage) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-start gap-2 max-w-[90%]';
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        'bg-red-50 border border-red-200 text-red-900 px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-xs leading-relaxed';
+      bubble.textContent = message;
+      wrapper.appendChild(bubble);
+
+      if (retryMessage) {
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.textContent = 'Retry message';
+        retryBtn.className =
+          'text-xs font-semibold text-[#064e3b] hover:text-[#1e56a0] underline underline-offset-2 py-1';
+        retryBtn.addEventListener('click', () => {
+          wrapper.remove();
+          sendMessage(retryMessage, { isRetry: true });
+        });
+        wrapper.appendChild(retryBtn);
+      }
+
+      return wrapper;
+    }
+
+    function renderInitialMessages() {
+      messagesEl.innerHTML = '';
+      messagesEl.appendChild(createAssistantBubble(WELCOME_TEXT));
+
+      if (state.history.length === 0) {
+        messagesEl.appendChild(createQuickPrompts());
+        return;
+      }
+
+      state.history.forEach((turn) => {
+        if (turn.role === 'user') {
+          messagesEl.appendChild(createUserBubble(turn.text));
+        } else {
+          messagesEl.appendChild(
+            createAssistantBubble(turn.text, {
+              showCta: shouldShowReservationCta(turn.text),
+            })
+          );
+        }
+      });
+    }
+
+    function setLoadingState(loading) {
+      state.isLoading = loading;
+      input.disabled = loading;
+      submitBtn.disabled = loading;
+      resetBtn.disabled = loading;
+    }
+
+    function getChatEndpoints() {
+      const { hostname, port } = window.location;
+      const isLocalHost = hostname === '127.0.0.1' || hostname === 'localhost';
+      if (isLocalHost && port && port !== '3000') {
+        return ['/api/chat', 'http://127.0.0.1:3000/api/chat'];
+      }
+      return ['/api/chat'];
+    }
+
+    async function postChatRequest(payload) {
+      const endpoints = getChatEndpoints();
+      let lastResponse = null;
+
+      for (let i = 0; i < endpoints.length; i++) {
+        try {
+          const response = await fetch(endpoints[i], {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if ((response.status === 404 || response.status === 405) && i + 1 < endpoints.length) {
+            lastResponse = response;
+            continue;
+          }
+          return { response, usedFallback: i > 0 };
+        } catch (err) {
+          if (i + 1 < endpoints.length) continue;
+          throw err;
+        }
+      }
+
+      return { response: lastResponse, usedFallback: false };
+    }
+
+    async function sendMessage(rawText, options = {}) {
+      const text = typeof rawText === 'string' ? rawText.trim() : '';
+      if (!text || state.isLoading) return;
+
+      const quickPromptsEl = document.getElementById('igb-quick-prompts');
+      if (quickPromptsEl) quickPromptsEl.remove();
+
+      const priorHistory = state.history.slice(-MAX_STORED_TURNS);
+
+      if (!options.isRetry) {
+        state.history.push({ role: 'user', text });
+        state.history = state.history.slice(-MAX_STORED_TURNS);
+        saveHistory();
+        messagesEl.appendChild(createUserBubble(text));
+        input.value = '';
+      }
+
+      setLoadingState(true);
+      const loadingBubble = createLoadingBubble();
+      messagesEl.appendChild(loadingBubble);
+      scrollToBottom();
+
+      const isStaticPreview =
+        (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') &&
+        window.location.port &&
+        window.location.port !== '3000';
+
+      try {
+        const { response } = await postChatRequest({ message: text, history: priorHistory });
+
+        let data = {};
+        try {
+          data = response ? await response.json() : {};
+        } catch {
+          data = {};
+        }
+
+        loadingBubble.remove();
+
+        if (!response || !response.ok || !data.success || typeof data.reply !== 'string') {
+          const errMsg =
+            data.message ||
+            (isStaticPreview
+              ? 'Local preview cannot run /api/chat on its own. Start the backend with "npm run dev" and retry.'
+              : 'Unable to reach the availability assistant right now. Please try again.');
+          state.lastFailedMessage = text;
+          messagesEl.appendChild(createErrorBubble(errMsg, text));
+        } else {
+          state.lastFailedMessage = null;
+          state.history.push({ role: 'model', text: data.reply });
+          state.history = state.history.slice(-MAX_STORED_TURNS);
+          saveHistory();
+          messagesEl.appendChild(
+            createAssistantBubble(data.reply, {
+              showCta: shouldShowReservationCta(data.reply),
+            })
+          );
+        }
+      } catch {
+        loadingBubble.remove();
+        state.lastFailedMessage = text;
+        messagesEl.appendChild(
+          createErrorBubble(
+            isStaticPreview
+              ? 'Could not connect to the local backend. Start it with "npm run dev" and retry.'
+              : 'Connection error while checking availability. Please check your internet and try again.',
+            text
+          )
+        );
+      } finally {
+        setLoadingState(false);
+        scrollToBottom();
+        if (state.isOpen) input.focus();
+      }
+    }
+
+    renderInitialMessages();
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(!state.isOpen);
+    });
+
+    closeBtn.addEventListener('click', () => {
+      setOpen(false);
+      toggleBtn.focus();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (state.isLoading) return;
+      state.history = [];
+      state.lastFailedMessage = null;
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore storage errors.
+      }
+      renderInitialMessages();
+      scrollToBottom();
+      input.focus();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.isOpen) {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+
+    window.igboboloChat = {
+      open: () => setOpen(true),
+      close: () => setOpen(false),
+    };
   }
 
   if (document.readyState === 'loading') {
